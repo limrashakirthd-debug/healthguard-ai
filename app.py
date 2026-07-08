@@ -8,7 +8,6 @@
 import os
 import json
 import datetime
-import requests as http_requests
 from flask import Flask, render_template, request, jsonify, session
 from flask_cors import CORS
 from dotenv import load_dotenv
@@ -125,51 +124,31 @@ When a user provides multiple symptoms or health history:
 """
 
 # ─────────────────────────────────────────────────────────────
-#  IAM Token Exchange (IBM Cloud hosted Watsonx.ai)
-# ─────────────────────────────────────────────────────────────
-_iam_token_cache = {"token": None, "expires_at": 0}
-
-def get_iam_token() -> str:
-    """Exchange IBM Cloud API key for a Bearer token via IAM."""
-    import time
-    now = time.time()
-    if _iam_token_cache["token"] and now < _iam_token_cache["expires_at"] - 60:
-        return _iam_token_cache["token"]
-
-    resp = http_requests.post(
-        "https://iam.cloud.ibm.com/identity/token",
-        headers={"Content-Type": "application/x-www-form-urlencoded"},
-        data={
-            "grant_type":    "urn:ibm:params:oauth:grant-type:apikey",
-            "apikey":        IBM_API_KEY,
-        },
-        timeout=20,
-    )
-    resp.raise_for_status()
-    data = resp.json()
-    _iam_token_cache["token"]      = data["access_token"]
-    _iam_token_cache["expires_at"] = now + int(data.get("expires_in", 3600))
-    return _iam_token_cache["token"]
-
-
-# ─────────────────────────────────────────────────────────────
 #  Watsonx Model Initialisation
+#  Uses the SDK's built-in IAM auth — no manual token exchange.
+#  The SDK handles token refresh automatically.
 # ─────────────────────────────────────────────────────────────
 def get_watsonx_model():
     """Initialise and return the Watsonx Granite model client."""
-    # Always use the standard IBM Cloud ML endpoint (us-south / au-syd / etc.)
-    # Strip any trailing slashes to avoid double-slash issues
-    base_url = IBM_URL.rstrip("/")
+    # Strip whitespace/newlines that Render env vars sometimes add
+    api_key    = (IBM_API_KEY    or "").strip()
+    project_id = (IBM_PROJECT_ID or "").strip()
+    base_url   = (IBM_URL        or "https://us-south.ml.cloud.ibm.com").strip().rstrip("/")
+
+    if not api_key:
+        raise ValueError("IBM_API_KEY environment variable is not set or empty.")
+    if not project_id:
+        raise ValueError("IBM_PROJECT_ID environment variable is not set or empty.")
 
     credentials = Credentials(
         url=base_url,
-        token=get_iam_token(),   # Bearer token — works for all IBM Cloud regions
+        api_key=api_key,          # SDK handles IAM token exchange internally
     )
     client = APIClient(credentials)
     model = ModelInference(
         model_id=WATSONX_MODEL,
         api_client=client,
-        project_id=IBM_PROJECT_ID,
+        project_id=project_id,
         params={
             GenParams.MAX_NEW_TOKENS: 1200,
             GenParams.MIN_NEW_TOKENS: 80,
@@ -310,6 +289,23 @@ def health_check():
 def quick_symptoms():
     """Return the quick symptom cards."""
     return jsonify(QUICK_SYMPTOMS)
+
+
+@app.route("/api/debug")
+def debug_env():
+    """Diagnose credential configuration — safe to expose (no secret values returned)."""
+    api_key    = (IBM_API_KEY    or "").strip()
+    project_id = (IBM_PROJECT_ID or "").strip()
+    base_url   = (IBM_URL        or "").strip()
+    return jsonify({
+        "IBM_API_KEY_set":      bool(api_key),
+        "IBM_API_KEY_length":   len(api_key),
+        "IBM_API_KEY_preview":  api_key[:6] + "..." if len(api_key) > 6 else "(too short or empty)",
+        "IBM_PROJECT_ID_set":   bool(project_id),
+        "IBM_PROJECT_ID_length": len(project_id),
+        "IBM_WATSONX_URL":      base_url or "(not set)",
+        "WATSONX_MODEL":        WATSONX_MODEL,
+    })
 
 
 # ─────────────────────────────────────────────────────────────
