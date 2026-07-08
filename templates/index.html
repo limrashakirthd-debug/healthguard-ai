@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HealthGuard AI — IBM Watsonx Symptom Checker</title>
+
+  <!-- Bootstrap 5.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+
+<!-- ═══════════════════════  TOP NAV  ═══════════════════════ -->
+<nav class="navbar navbar-expand-lg sticky-top hg-navbar" id="mainNav">
+  <div class="container-fluid px-3 px-lg-4">
+
+    <!-- Brand -->
+    <a class="navbar-brand d-flex align-items-center gap-2" href="#">
+      <div class="brand-icon">
+        <i class="bi bi-heart-pulse-fill"></i>
+      </div>
+      <div class="d-flex flex-column lh-1">
+        <span class="brand-name">HealthGuard <span class="brand-ai">AI</span></span>
+        <span class="brand-sub">IBM Watsonx · Granite</span>
+      </div>
+    </a>
+
+    <!-- Mobile toggler -->
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <i class="bi bi-list fs-4"></i>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto align-items-center gap-1">
+        <li class="nav-item"><a class="nav-link" href="#dashboard"><i class="bi bi-grid-1x2 me-1"></i>Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="#chat-section"><i class="bi bi-chat-heart me-1"></i>Symptom Chat</a></li>
+        <li class="nav-item"><a class="nav-link" href="#nutrition-section"><i class="bi bi-egg-fried me-1"></i>Nutrition</a></li>
+        <li class="nav-item">
+          <a class="nav-link nav-tracker-link" href="#tracker-section">
+            <i class="bi bi-activity me-1"></i>Health Tracker
+            <span class="nav-tracker-dot" id="navTrackerDot"></span>
+          </a>
+        </li>
+        <li class="nav-item"><a class="nav-link" href="#info-section"><i class="bi bi-info-circle me-1"></i>About</a></li>
+        <!-- Dark Mode Toggle -->
+        <li class="nav-item ms-2">
+          <button class="btn btn-sm hg-theme-btn" id="themeToggle" title="Toggle dark mode">
+            <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+          </button>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+</nav>
+
+<!-- ═══════════════════════  HERO BANNER  ═══════════════════════ -->
+<section class="hg-hero" id="hero">
+  <div class="hero-bg-animation"></div>
+  <div class="container py-5">
+    <div class="row align-items-center gy-4">
+      <div class="col-lg-7">
+        <div class="hero-badge mb-3">
+          <i class="bi bi-stars me-1"></i> Powered by IBM Watsonx · Granite AI
+        </div>
+        <h1 class="hero-title">Your Personal<br><span class="hero-accent">Health Assistant</span></h1>
+        <p class="hero-subtitle mt-3">
+          Describe your symptoms in plain language and receive evidence-based
+          insights, urgency assessments, nutrition plans, and personalised care
+          guidance — backed by WHO, CDC, and NHS guidelines.
+        </p>
+        <div class="d-flex flex-wrap gap-3 mt-4">
+          <a href="#chat-section" class="btn hg-btn-primary btn-lg px-4">
+            <i class="bi bi-chat-heart-fill me-2"></i>Start Symptom Check
+          </a>
+          <a href="#dashboard" class="btn hg-btn-outline btn-lg px-4">
+            <i class="bi bi-grid me-2"></i>View Dashboard
+          </a>
+        </div>
+        <!-- Trust Badges -->
+        <div class="trust-badges mt-4 d-flex flex-wrap gap-2">
+          <span class="badge-trust"><i class="bi bi-shield-check me-1"></i>WHO Guidelines</span>
+          <span class="badge-trust"><i class="bi bi-shield-check me-1"></i>CDC References</span>
+          <span class="badge-trust"><i class="bi bi-shield-check me-1"></i>NHS Standards</span>
+          <span class="badge-trust"><i class="bi bi-lock me-1"></i>Privacy First</span>
+        </div>
+      </div>
+      <div class="col-lg-5 text-center">
+        <div class="hero-illustration">
+          <div class="pulse-ring"></div>
+          <div class="hero-icon-wrap">
+            <i class="bi bi-heart-pulse-fill hero-icon"></i>
+          </div>
+          <div class="floating-card fc-1">
+            <i class="bi bi-activity text-success me-1"></i> Real-time Analysis
+          </div>
+          <div class="floating-card fc-2">
+            <i class="bi bi-globe2 text-primary me-1"></i> Multi-language
+          </div>
+          <div class="floating-card fc-3">
+            <i class="bi bi-egg-fried text-warning me-1"></i> Nutrition Plans
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════  STAT CARDS  ═══════════════════════ -->
+<section class="hg-stats py-4" id="dashboard">
+  <div class="container">
+    <div class="row g-3">
+      <div class="col-6 col-md-3">
+        <div class="stat-card" data-aos="fade-up">
+          <div class="stat-icon" style="--c:#3b82f6"><i class="bi bi-clipboard2-heart-fill"></i></div>
+          <div class="stat-val">500+</div>
+          <div class="stat-label">Symptoms Covered</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card" data-aos="fade-up" data-aos-delay="80">
+          <div class="stat-icon" style="--c:#10b981"><i class="bi bi-translate"></i></div>
+          <div class="stat-val">50+</div>
+          <div class="stat-label">Languages</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card" data-aos="fade-up" data-aos-delay="160">
+          <div class="stat-icon" style="--c:#f59e0b"><i class="bi bi-journal-medical"></i></div>
+          <div class="stat-val">WHO</div>
+          <div class="stat-label">Verified Sources</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-card" data-aos="fade-up" data-aos-delay="240">
+          <div class="stat-icon" style="--c:#8b5cf6"><i class="bi bi-people-fill"></i></div>
+          <div class="stat-val">All Ages</div>
+          <div class="stat-label">Family Support</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════  QUICK SYMPTOM CARDS  ═══════════════════════ -->
+<section class="hg-quick py-5">
+  <div class="container">
+    <div class="section-header text-center mb-4">
+      <h2 class="section-title">Quick Symptom Check</h2>
+      <p class="section-sub">Tap any card to instantly start an AI-powered analysis</p>
+    </div>
+    <div class="row g-3">
+      {% for item in quick_symptoms %}
+      <div class="col-6 col-md-4 col-lg-3">
+        <div class="quick-card" onclick="sendQuickSymptom('{{ item.query }}')">
+          <span class="quick-emoji">{{ item.icon }}</span>
+          <span class="quick-label">{{ item.label }}</span>
+          <i class="bi bi-arrow-right-circle quick-arrow"></i>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════  MAIN LAYOUT: CHAT + SIDEBAR  ═══════════════════════ -->
+<section class="hg-main py-5" id="chat-section">
+  <div class="container-fluid px-3 px-lg-4">
+    <div class="row g-4">
+
+      <!-- ─── LEFT: Chat Panel ─── -->
+      <div class="col-lg-8">
+        <div class="chat-panel">
+
+          <!-- Chat Header -->
+          <div class="chat-header">
+            <div class="d-flex align-items-center gap-3">
+              <div class="chat-avatar">
+                <i class="bi bi-robot"></i>
+                <span class="online-dot"></span>
+              </div>
+              <div>
+                <div class="chat-agent-name">HealthGuard AI</div>
+                <div class="chat-agent-sub"><i class="bi bi-circle-fill text-success me-1" style="font-size:8px"></i>Online · IBM Watsonx · Granite</div>
+              </div>
+            </div>
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm hg-icon-btn" id="langBtn" title="Language settings">
+                <i class="bi bi-translate"></i>
+              </button>
+              <button class="btn btn-sm hg-icon-btn" onclick="clearChat()" title="Clear chat">
+                <i class="bi bi-trash3"></i>
+              </button>
+              <button class="btn btn-sm hg-icon-btn" onclick="exportChat()" title="Export chat">
+                <i class="bi bi-download"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Chat Messages -->
+          <div class="chat-messages" id="chatMessages">
+            <!-- Welcome message injected by JS -->
+          </div>
+
+          <!-- Typing Indicator -->
+          <div class="typing-indicator d-none" id="typingIndicator">
+            <div class="typing-avatar"><i class="bi bi-robot"></i></div>
+            <div class="typing-dots">
+              <span></span><span></span><span></span>
+            </div>
+          </div>
+
+          <!-- Patient Context Bar -->
+          <div class="patient-context-bar" id="patientContextBar">
+            <div class="pcb-header" onclick="toggleContextBar()">
+              <span class="pcb-title">
+                <i class="bi bi-person-vcard me-1"></i>Patient Details
+                <span class="pcb-badge" id="pcbBadge">optional — adds precision</span>
+              </span>
+              <i class="bi bi-chevron-down pcb-chevron" id="pcbChevron"></i>
+            </div>
+            <div class="pcb-body" id="pcbBody">
+              <div class="pcb-grid">
+
+                <!-- Age -->
+                <div class="pcb-field">
+                  <label class="pcb-label"><i class="bi bi-calendar3 me-1"></i>Age</label>
+                  <input type="number" id="pcbAge" class="pcb-input" placeholder="e.g. 28" min="0" max="120" />
+                </div>
+
+                <!-- Gender -->
+                <div class="pcb-field">
+                  <label class="pcb-label"><i class="bi bi-gender-ambiguous me-1"></i>Gender</label>
+                  <select id="pcbGender" class="pcb-input">
+                    <option value="">Select</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                    <option value="Prefer not to say">Prefer not to say</option>
+                  </select>
+                </div>
+
+                <!-- Severity -->
+                <div class="pcb-field">
+                  <label class="pcb-label"><i class="bi bi-activity me-1"></i>Severity</label>
+                  <div class="pcb-severity-btns" id="pcbSeverityBtns">
+                    <button type="button" class="sev-btn sev-mild"     data-val="Mild"     onclick="setSeverity(this)">🟢 Mild</button>
+                    <button type="button" class="sev-btn sev-moderate" data-val="Moderate" onclick="setSeverity(this)">🟡 Moderate</button>
+                    <button type="button" class="sev-btn sev-severe"   data-val="Severe"   onclick="setSeverity(this)">🔴 Severe</button>
+                  </div>
+                </div>
+
+                <!-- Duration -->
+                <div class="pcb-field">
+                  <label class="pcb-label"><i class="bi bi-clock-history me-1"></i>Duration</label>
+                  <div class="pcb-duration-row">
+                    <input type="number" id="pcbDurNum" class="pcb-input pcb-dur-num" placeholder="e.g. 3" min="0" />
+                    <select id="pcbDurUnit" class="pcb-input pcb-dur-unit">
+                      <option value="hours">hours</option>
+                      <option value="days" selected>days</option>
+                      <option value="weeks">weeks</option>
+                      <option value="months">months</option>
+                    </select>
+                  </div>
+                </div>
+
+              </div><!-- /pcb-grid -->
+
+              <!-- Context summary pill -->
+              <div class="pcb-summary" id="pcbSummary"></div>
+
+            </div><!-- /pcb-body -->
+          </div><!-- /patient-context-bar -->
+
+          <!-- Chat Input -->
+          <div class="chat-input-wrap">
+            <div class="chat-input-row">
+              <div class="chat-input-container">
+                <textarea
+                  id="messageInput"
+                  class="chat-textarea"
+                  placeholder="Describe your symptoms... e.g. 'I have a sore throat and fever'"
+                  rows="1"
+                ></textarea>
+                <div class="input-tools">
+                  <button class="btn btn-sm hg-icon-btn" onclick="toggleVoice()" id="voiceBtn" title="Voice input">
+                    <i class="bi bi-mic"></i>
+                  </button>
+                </div>
+              </div>
+              <button class="btn hg-send-btn" id="sendBtn" onclick="sendMessage()">
+                <i class="bi bi-send-fill"></i>
+              </button>
+            </div>
+            <div class="input-suggestions" id="inputSuggestions">
+              <span class="suggestion-chip" onclick="fillSuggestion(this)">Fever & headache</span>
+              <span class="suggestion-chip" onclick="fillSuggestion(this)">Chest tightness</span>
+              <span class="suggestion-chip" onclick="fillSuggestion(this)">Nutrition plan for diabetes</span>
+              <span class="suggestion-chip" onclick="fillSuggestion(this)">Child with stomach pain</span>
+              <span class="suggestion-chip" onclick="fillSuggestion(this)">Back pain remedies</span>
+            </div>
+          </div>
+
+        </div><!-- /chat-panel -->
+      </div>
+
+      <!-- ─── RIGHT: Sidebar ─── -->
+      <div class="col-lg-4">
+
+        <!-- Urgency Legend Card -->
+        <div class="sidebar-card mb-4">
+          <div class="sidebar-card-header">
+            <i class="bi bi-traffic-light-fill me-2"></i>Urgency Levels
+          </div>
+          <div class="urgency-list">
+            <div class="urgency-item emergency">
+              <span class="urgency-dot"></span>
+              <div>
+                <strong>EMERGENCY 🔴</strong>
+                <small>Call 911 / Emergency Services Immediately</small>
+              </div>
+            </div>
+            <div class="urgency-item urgent">
+              <span class="urgency-dot"></span>
+              <div>
+                <strong>URGENT 🟠</strong>
+                <small>Visit ER or Urgent Care within hours</small>
+              </div>
+            </div>
+            <div class="urgency-item moderate">
+              <span class="urgency-dot"></span>
+              <div>
+                <strong>MODERATE 🟡</strong>
+                <small>Book doctor appointment within 1–2 days</small>
+              </div>
+            </div>
+            <div class="urgency-item mild">
+              <span class="urgency-dot"></span>
+              <div>
+                <strong>MILD 🟢</strong>
+                <small>Monitor at home with self-care</small>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Health Tips Carousel -->
+        <div class="sidebar-card mb-4">
+          <div class="sidebar-card-header">
+            <i class="bi bi-lightbulb-fill me-2"></i>Daily Health Tip
+          </div>
+          <div class="tip-carousel" id="tipCarousel">
+            <div class="tip-item active">
+              <p>"Drink at least 8 glasses of water daily to support kidney function and maintain energy levels."</p>
+              <span class="tip-src">— WHO Hydration Guidelines</span>
+            </div>
+          </div>
+          <div class="tip-controls d-flex justify-content-between align-items-center mt-2">
+            <button class="btn btn-sm hg-icon-btn" onclick="prevTip()"><i class="bi bi-chevron-left"></i></button>
+            <span class="tip-counter" id="tipCounter">1 / 6</span>
+            <button class="btn btn-sm hg-icon-btn" onclick="nextTip()"><i class="bi bi-chevron-right"></i></button>
+          </div>
+        </div>
+
+        <!-- Trusted Sources -->
+        <div class="sidebar-card mb-4">
+          <div class="sidebar-card-header">
+            <i class="bi bi-patch-check-fill me-2"></i>Trusted Sources
+          </div>
+          <div class="sources-list">
+            <a href="https://www.who.int" target="_blank" class="source-link">
+              <i class="bi bi-globe2 me-2"></i>WHO — World Health Organization
+            </a>
+            <a href="https://www.cdc.gov" target="_blank" class="source-link">
+              <i class="bi bi-globe2 me-2"></i>CDC — Centers for Disease Control
+            </a>
+            <a href="https://www.nhs.uk" target="_blank" class="source-link">
+              <i class="bi bi-globe2 me-2"></i>NHS — National Health Service
+            </a>
+            <a href="https://pubmed.ncbi.nlm.nih.gov" target="_blank" class="source-link">
+              <i class="bi bi-journal-text me-2"></i>PubMed Medical Journal
+            </a>
+            <a href="https://www.mayoclinic.org" target="_blank" class="source-link">
+              <i class="bi bi-hospital me-2"></i>Mayo Clinic
+            </a>
+          </div>
+        </div>
+
+        <!-- Emergency Contacts -->
+        <div class="sidebar-card emergency-card">
+          <div class="sidebar-card-header text-danger">
+            <i class="bi bi-telephone-fill me-2"></i>Emergency Numbers
+          </div>
+          <div class="emergency-list">
+            <div class="emergency-row"><span>🇺🇸 USA</span><strong>911</strong></div>
+            <div class="emergency-row"><span>🇬🇧 UK</span><strong>999</strong></div>
+            <div class="emergency-row"><span>🇮🇳 India</span><strong>108</strong></div>
+            <div class="emergency-row"><span>🇨🇦 Canada</span><strong>911</strong></div>
+            <div class="emergency-row"><span>🇦🇺 Australia</span><strong>000</strong></div>
+            <div class="emergency-row"><span>🌍 Intl.</span><strong>112</strong></div>
+          </div>
+        </div>
+
+      </div><!-- /sidebar -->
+    </div><!-- /row -->
+  </div>
+</section>
+
+<!-- ═══════════════════════  NUTRITION SECTION  ═══════════════════════ -->
+<section class="hg-nutrition py-5" id="nutrition-section">
+  <div class="container">
+    <div class="section-header text-center mb-5">
+      <h2 class="section-title">Personalised Nutrition Planner</h2>
+      <p class="section-sub">Get AI-powered meal plans tailored to your health condition and preferences</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="nutrition-card" onclick="sendNutritionQuery('general')">
+          <div class="nc-icon" style="--nc:#10b981">🥗</div>
+          <h5>Balanced Diet Plan</h5>
+          <p>General healthy eating plan for adults with nutrient-rich meal suggestions</p>
+          <span class="nc-tag">General Health</span>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="nutrition-card" onclick="sendNutritionQuery('diabetes')">
+          <div class="nc-icon" style="--nc:#3b82f6">🩸</div>
+          <h5>Diabetic-Friendly</h5>
+          <p>Low-glycaemic meal plan to manage blood sugar and support insulin sensitivity</p>
+          <span class="nc-tag">Diabetes</span>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="nutrition-card" onclick="sendNutritionQuery('heart')">
+          <div class="nc-icon" style="--nc:#ef4444">❤️</div>
+          <h5>Heart-Healthy</h5>
+          <p>Omega-3 rich, low-sodium foods to maintain cardiovascular health</p>
+          <span class="nc-tag">Heart Health</span>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="nutrition-card" onclick="sendNutritionQuery('immunity')">
+          <div class="nc-icon" style="--nc:#f59e0b">🛡️</div>
+          <h5>Immunity Boost</h5>
+          <p>Vitamin C, zinc, and antioxidant-rich foods to strengthen your immune system</p>
+          <span class="nc-tag">Immunity</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════  HEALTH TRACKER SECTION  ═══════════════════════ -->
+<section class="hg-tracker py-5" id="tracker-section">
+  <div class="container">
+
+    <!-- Header -->
+    <div class="section-header text-center mb-2">
+      <div class="tracker-section-badge mb-2"><i class="bi bi-activity me-1"></i>Daily Health Tracker</div>
+      <h2 class="section-title">Monitor Your Vitals & Wellness</h2>
+      <p class="section-sub">Log your daily health metrics, track trends, and get AI-powered insights on your readings</p>
+    </div>
+
+    <!-- Date + Actions bar -->
+    <div class="tracker-topbar mb-4">
+      <div class="tracker-date-group">
+        <i class="bi bi-calendar-check me-2"></i>
+        <span id="trackerDateLabel">Today</span>
+        <input type="date" id="trackerDate" class="tracker-date-input" />
+      </div>
+      <div class="d-flex gap-2 flex-wrap">
+        <button class="btn hg-btn-outline btn-sm px-3" onclick="resetTracker()">
+          <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+        </button>
+        <button class="btn hg-btn-primary btn-sm px-3" onclick="analyzeWithAI()">
+          <i class="bi bi-stars me-1"></i>AI Analysis
+        </button>
+        <button class="btn hg-btn-outline btn-sm px-3" onclick="saveTrackerEntry()">
+          <i class="bi bi-floppy me-1"></i>Save Log
+        </button>
+      </div>
+    </div>
+
+    <!-- Metric Cards Grid -->
+    <div class="tracker-grid mb-4">
+
+      <!-- Steps -->
+      <div class="metric-card" id="mc-steps">
+        <div class="metric-header">
+          <div class="metric-icon-wrap" style="--mc:#3b82f6"><i class="bi bi-person-walking"></i></div>
+          <div class="metric-info">
+            <span class="metric-label">Steps Walked</span>
+            <span class="metric-goal">Goal: 10,000</span>
+          </div>
+        </div>
+        <div class="metric-input-row">
+          <input type="number" id="t-steps" class="metric-input" placeholder="0" min="0" max="100000"
+                 oninput="updateMetricRing('steps', this.value, 10000)" />
+          <span class="metric-unit">steps</span>
+        </div>
+        <div class="metric-ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 64 64">
+            <circle class="ring-bg" cx="32" cy="32" r="26"/>
+            <circle class="ring-fill" id="ring-steps" cx="32" cy="32" r="26" style="--clr:#3b82f6"/>
+          </svg>
+          <span class="ring-pct" id="pct-steps">0%</span>
+        </div>
+        <div class="metric-status" id="status-steps"></div>
+      </div>
+
+      <!-- Sleep -->
+      <div class="metric-card" id="mc-sleep">
+        <div class="metric-header">
+          <div class="metric-icon-wrap" style="--mc:#8b5cf6"><i class="bi bi-moon-stars-fill"></i></div>
+          <div class="metric-info">
+            <span class="metric-label">Sleep Hours</span>
+            <span class="metric-goal">Goal: 7–9 hrs</span>
+          </div>
+        </div>
+        <div class="metric-input-row">
+          <input type="number" id="t-sleep" class="metric-input" placeholder="0.0" min="0" max="24" step="0.5"
+                 oninput="updateMetricRing('sleep', this.value, 9)" />
+          <span class="metric-unit">hrs</span>
+        </div>
+        <div class="metric-ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 64 64">
+            <circle class="ring-bg" cx="32" cy="32" r="26"/>
+            <circle class="ring-fill" id="ring-sleep" cx="32" cy="32" r="26" style="--clr:#8b5cf6"/>
+          </svg>
+          <span class="ring-pct" id="pct-sleep">0%</span>
+        </div>
+        <div class="metric-status" id="status-sleep"></div>
+      </div>
+
+      <!-- Blood Pressure -->
+      <div class="metric-card" id="mc-bp">
+        <div class="metric-header">
+          <div class="metric-icon-wrap" style="--mc:#ef4444"><i class="bi bi-heart-pulse-fill"></i></div>
+          <div class="metric-info">
+            <span class="metric-label">Blood Pressure</span>
+            <span class="metric-goal">Normal: &lt;120/80</span>
+          </div>
+        </div>
+        <div class="metric-input-row bp-row">
+          <input type="number" id="t-bp-sys" class="metric-input bp-input" placeholder="120" min="60" max="250" />
+          <span class="bp-sep">/</span>
+          <input type="number" id="t-bp-dia" class="metric-input bp-input" placeholder="80"  min="40" max="150"
+                 oninput="updateBPStatus()" />
+          <span class="metric-unit">mmHg</span>
+        </div>
+        <div class="bp-category-bar mt-2">
+          <div class="bp-segment bp-normal"    title="Normal"><span>Normal</span></div>
+          <div class="bp-segment bp-elevated"  title="Elevated"><span>Elevated</span></div>
+          <div class="bp-segment bp-high1"     title="High 1"><span>High</span></div>
+          <div class="bp-segment bp-crisis"    title="Crisis"><span>Crisis</span></div>
+          <div class="bp-marker" id="bpMarker" style="left:0%"></div>
+        </div>
+        <div class="metric-status" id="status-bp"></div>
+      </div>
+
+      <!-- Pulse Rate -->
+      <div class="metric-card" id="mc-pulse">
+        <div class="metric-header">
+          <div class="metric-icon-wrap" style="--mc:#f59e0b"><i class="bi bi-broadcast-pin"></i></div>
+          <div class="metric-info">
+            <span class="metric-label">Pulse Rate</span>
+            <span class="metric-goal">Normal: 60–100 bpm</span>
+          </div>
+        </div>
+        <div class="metric-input-row">
+          <input type="number" id="t-pulse" class="metric-input" placeholder="72" min="30" max="250"
+                 oninput="updateMetricRing('pulse', this.value, 100); updatePulseStatus(this.value)" />
+          <span class="metric-unit">bpm</span>
+        </div>
+        <div class="metric-ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 64 64">
+            <circle class="ring-bg" cx="32" cy="32" r="26"/>
+            <circle class="ring-fill" id="ring-pulse" cx="32" cy="32" r="26" style="--clr:#f59e0b"/>
+          </svg>
+          <span class="ring-pct" id="pct-pulse">0%</span>
+        </div>
+        <div class="metric-status" id="status-pulse"></div>
+      </div>
+
+      <!-- Oxygen Level -->
+      <div class="metric-card" id="mc-spo2">
+        <div class="metric-header">
+          <div class="metric-icon-wrap" style="--mc:#06b6d4"><i class="bi bi-lungs-fill"></i></div>
+          <div class="metric-info">
+            <span class="metric-label">Oxygen Level</span>
+            <span class="metric-goal">Normal: ≥95%</span>
+          </div>
+        </div>
+        <div class="metric-input-row">
+          <input type="number" id="t-spo2" class="metric-input" placeholder="98" min="50" max="100"
+                 oninput="updateMetricRing('spo2', this.value, 100); updateSpO2Status(this.value)" />
+          <span class="metric-unit">SpO₂ %</span>
+        </div>
+        <div class="metric-ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 64 64">
+            <circle class="ring-bg" cx="32" cy="32" r="26"/>
+            <circle class="ring-fill" id="ring-spo2" cx="32" cy="32" r="26" style="--clr:#06b6d4"/>
+          </svg>
+          <span class="ring-pct" id="pct-spo2">0%</span>
+        </div>
+        <div class="metric-status" id="status-spo2"></div>
+      </div>
+
+      <!-- Water Intake -->
+      <div class="metric-card" id="mc-water">
+        <div class="metric-header">
+          <div class="metric-icon-wrap" style="--mc:#0ea5e9"><i class="bi bi-droplet-half"></i></div>
+          <div class="metric-info">
+            <span class="metric-label">Water Intake</span>
+            <span class="metric-goal">Goal: 8 glasses</span>
+          </div>
+        </div>
+        <div class="metric-input-row">
+          <input type="number" id="t-water" class="metric-input" placeholder="0" min="0" max="20"
+                 oninput="updateMetricRing('water', this.value, 8)" />
+          <span class="metric-unit">glasses</span>
+        </div>
+        <div class="metric-ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 64 64">
+            <circle class="ring-bg" cx="32" cy="32" r="26"/>
+            <circle class="ring-fill" id="ring-water" cx="32" cy="32" r="26" style="--clr:#0ea5e9"/>
+          </svg>
+          <span class="ring-pct" id="pct-water">0%</span>
+        </div>
+        <div class="metric-status" id="status-water"></div>
+      </div>
+
+      <!-- Weight -->
+      <div class="metric-card" id="mc-weight">
+        <div class="metric-header">
+          <div class="metric-icon-wrap" style="--mc:#10b981"><i class="bi bi-person-fill"></i></div>
+          <div class="metric-info">
+            <span class="metric-label">Weight</span>
+            <span class="metric-goal">Track trend</span>
+          </div>
+        </div>
+        <div class="metric-input-row">
+          <input type="number" id="t-weight" class="metric-input" placeholder="70" min="20" max="300" step="0.1" />
+          <select id="t-weight-unit" class="metric-unit-select">
+            <option value="kg">kg</option>
+            <option value="lbs">lbs</option>
+          </select>
+        </div>
+        <div class="bmi-bar mt-2" id="bmiBar">
+          <div class="bmi-fill" id="bmiFill" style="width:0%"></div>
+        </div>
+        <div class="metric-status" id="status-weight"></div>
+      </div>
+
+      <!-- Calories -->
+      <div class="metric-card" id="mc-calories">
+        <div class="metric-header">
+          <div class="metric-icon-wrap" style="--mc:#f97316"><i class="bi bi-fire"></i></div>
+          <div class="metric-info">
+            <span class="metric-label">Calories</span>
+            <span class="metric-goal">Goal: 2000 kcal</span>
+          </div>
+        </div>
+        <div class="metric-input-row">
+          <input type="number" id="t-calories" class="metric-input" placeholder="0" min="0" max="10000"
+                 oninput="updateMetricRing('calories', this.value, 2000)" />
+          <span class="metric-unit">kcal</span>
+        </div>
+        <div class="metric-ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 64 64">
+            <circle class="ring-bg" cx="32" cy="32" r="26"/>
+            <circle class="ring-fill" id="ring-calories" cx="32" cy="32" r="26" style="--clr:#f97316"/>
+          </svg>
+          <span class="ring-pct" id="pct-calories">0%</span>
+        </div>
+        <div class="metric-status" id="status-calories"></div>
+      </div>
+
+    </div><!-- /tracker-grid -->
+
+    <!-- Mood Tracker -->
+    <div class="tracker-mood-row mb-4">
+      <span class="mood-label"><i class="bi bi-emoji-smile me-1"></i>Today's Mood</span>
+      <div class="mood-btns" id="moodBtns">
+        <button class="mood-btn" data-mood="Great"     onclick="setMood(this)" title="Great">😄</button>
+        <button class="mood-btn" data-mood="Good"      onclick="setMood(this)" title="Good">🙂</button>
+        <button class="mood-btn" data-mood="Okay"      onclick="setMood(this)" title="Okay">😐</button>
+        <button class="mood-btn" data-mood="Tired"     onclick="setMood(this)" title="Tired">😴</button>
+        <button class="mood-btn" data-mood="Anxious"   onclick="setMood(this)" title="Anxious">😟</button>
+        <button class="mood-btn" data-mood="Unwell"    onclick="setMood(this)" title="Unwell">🤒</button>
+      </div>
+      <span class="mood-selected" id="moodSelected">Not logged</span>
+    </div>
+
+    <!-- Notes -->
+    <div class="tracker-notes-row mb-4">
+      <label class="pcb-label mb-1"><i class="bi bi-pencil-square me-1"></i>Daily Notes</label>
+      <textarea id="t-notes" class="tracker-notes-input" rows="2"
+        placeholder="Any symptoms, medications, or notes for today..."></textarea>
+    </div>
+
+    <!-- AI Analysis result -->
+    <div class="tracker-ai-result d-none" id="trackerAiResult">
+      <div class="tai-header">
+        <i class="bi bi-stars me-2"></i>AI Health Analysis
+        <button class="btn btn-sm hg-icon-btn ms-auto" onclick="closeTrackerAI()"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="tai-body" id="trackerAiBody"></div>
+    </div>
+
+    <!-- History Log -->
+    <div class="tracker-history">
+      <div class="tracker-history-header">
+        <span><i class="bi bi-clock-history me-2"></i>Recent Logs</span>
+        <button class="btn btn-sm hg-icon-btn" onclick="clearTrackerHistory()" title="Clear history">
+          <i class="bi bi-trash3"></i>
+        </button>
+      </div>
+      <div id="trackerHistoryBody">
+        <div class="tracker-empty-state" id="trackerEmptyState">
+          <i class="bi bi-clipboard-data"></i>
+          <p>No logs yet. Fill in your vitals and click <strong>Save Log</strong>.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════  FEATURES / INFO SECTION  ═══════════════════════ -->
+<section class="hg-features py-5" id="info-section">
+  <div class="container">
+    <div class="section-header text-center mb-5">
+      <h2 class="section-title">Why Choose HealthGuard AI?</h2>
+      <p class="section-sub">Built on IBM Watsonx technology with safety-first medical AI principles</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon" style="--fi:#3b82f6"><i class="bi bi-brain"></i></div>
+          <h5>Granite AI Analysis</h5>
+          <p>IBM's Granite foundation model trained on medical literature provides accurate, contextual health insights.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon" style="--fi:#10b981"><i class="bi bi-shield-heart"></i></div>
+          <h5>Safety-First Design</h5>
+          <p>Never diagnoses. Always recommends professional consultation. Emergency alerts built-in for critical symptoms.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon" style="--fi:#8b5cf6"><i class="bi bi-translate"></i></div>
+          <h5>Multi-Language Support</h5>
+          <p>Understands and responds in 50+ languages — making health guidance accessible globally.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon" style="--fi:#f59e0b"><i class="bi bi-people-fill"></i></div>
+          <h5>Family Health Hub</h5>
+          <p>Age-specific guidance for infants, children, adults, and elderly — your complete family health advisor.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon" style="--fi:#ef4444"><i class="bi bi-egg-fried"></i></div>
+          <h5>Nutrition Planning</h5>
+          <p>Personalised meal plans and dietary recommendations based on your health condition and preferences.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="feature-card">
+          <div class="feature-icon" style="--fi:#06b6d4"><i class="bi bi-patch-check-fill"></i></div>
+          <h5>WHO & CDC Backed</h5>
+          <p>All recommendations are grounded in guidelines from WHO, CDC, NHS, PubMed, and Mayo Clinic.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════  DISCLAIMER BANNER  ═══════════════════════ -->
+<section class="hg-disclaimer py-4">
+  <div class="container">
+    <div class="disclaimer-box">
+      <i class="bi bi-info-circle-fill me-2 flex-shrink-0"></i>
+      <p class="mb-0">
+        <strong>Medical Disclaimer:</strong> HealthGuard AI provides educational health information only.
+        It is NOT a substitute for professional medical advice, diagnosis, or treatment.
+        Always consult a qualified healthcare provider for medical concerns.
+        In emergencies, call your local emergency number immediately.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════  FOOTER  ═══════════════════════ -->
+<footer class="hg-footer py-4">
+  <div class="container text-center">
+    <div class="footer-brand mb-2">
+      <i class="bi bi-heart-pulse-fill me-1"></i>
+      <strong>HealthGuard AI</strong>
+    </div>
+    <p class="footer-sub mb-1">Powered by IBM Watsonx.ai · Granite Foundation Model</p>
+    <p class="footer-sub">Built with ❤️ using Flask · Bootstrap 5 · Python</p>
+    <div class="footer-links mt-3">
+      <a href="https://www.ibm.com/watsonx" target="_blank">IBM Watsonx</a>
+      <span class="mx-2">·</span>
+      <a href="https://www.who.int" target="_blank">WHO</a>
+      <span class="mx-2">·</span>
+      <a href="https://www.cdc.gov" target="_blank">CDC</a>
+      <span class="mx-2">·</span>
+      <a href="https://www.nhs.uk" target="_blank">NHS</a>
+    </div>
+    <div class="footer-copy mt-3">© 2025 HealthGuard AI — IBM Watsonx Symptom Checker</div>
+  </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Marked.js for markdown rendering -->
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<!-- Custom JS -->
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+</body>
+</html>
